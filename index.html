@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAKE1 — Transforme vídeos vencedores em novos roteiros</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#141310;
+    --paper:#EDE6D6;
+    --paper-dim:#c9c2b2;
+    --tally:#FF5A36;
+    --olive:#6B705C;
+    --gold:#E8B14C;
+    --line: rgba(237,230,214,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Work Sans', sans-serif;
+    overflow-x:hidden;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  h1,h2,h3{font-family:'Archivo Black', sans-serif; text-transform:uppercase; line-height:0.95; letter-spacing:-0.01em;}
+
+  a{color:inherit; text-decoration:none;}
+
+  /* sprocket rail top/bottom, film reel motif */
+  .rail{
+    height:22px;
+    width:100%;
+    background-image: repeating-linear-gradient(90deg, var(--olive) 0 10px, transparent 10px 26px);
+    background-position: 8px center;
+    opacity:0.5;
+    position:relative;
+  }
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:28px 6vw;
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(var(--ink) 80%, transparent);
+  }
+  .logo{display:flex; align-items:center; gap:10px; font-family:'Archivo Black'; font-size:22px; letter-spacing:-0.02em;}
+  .rec-dot{width:10px; height:10px; border-radius:50%; background:var(--tally); animation:blink 1.6s infinite;}
+  @keyframes blink{0%,100%{opacity:1} 50%{opacity:0.25}}
+  nav a{margin-left:32px; font-size:14px; color:var(--paper-dim); transition:color .2s;}
+  nav a:hover{color:var(--paper);}
+  .btn-primary{
+    background:var(--tally); color:var(--ink); font-weight:600; font-size:14px;
+    padding:12px 22px; border-radius:2px; display:inline-block;
+    box-shadow: 4px 4px 0 var(--gold);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary:hover{ transform:translate(-2px,-2px); box-shadow: 6px 6px 0 var(--gold);}
+  .btn-ghost{
+    border:1px solid var(--line); padding:11px 20px; border-radius:2px; font-size:14px; color:var(--paper);
+  }
+
+  /* HERO */
+  .hero{
+    padding: 8vh 6vw 10vh;
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px; align-items:center;
+    position:relative;
+  }
+  .eyebrow{
+    display:flex; align-items:center; gap:10px;
+    color:var(--gold); font-size:13px; letter-spacing:0.14em; margin-bottom:22px;
+  }
+  .eyebrow::before{content:''; width:26px; height:1px; background:var(--gold);}
+  .hero h1{font-size:clamp(42px, 5.4vw, 78px); margin-bottom:22px;}
+  .hero h1 span{color:var(--tally);}
+  .hero p.lede{font-size:18px; color:var(--paper-dim); max-width:520px; margin-bottom:34px; line-height:1.6;}
+  .hero-ctas{display:flex; gap:16px; align-items:center;}
+  .timecode{font-size:13px; color:var(--paper-dim); margin-top:26px;}
+
+  /* clapperboard visual */
+  .clap-wrap{position:relative;}
+  .clap{
+    background:var(--paper); color:var(--ink); border-radius:6px; overflow:hidden;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.45);
+    transform: rotate(-2deg);
+  }
+  .clap-top{
+    background: repeating-linear-gradient(45deg, var(--ink) 0 22px, var(--paper) 22px 44px);
+    height:46px;
+  }
+  .clap-body{padding:26px 26px 30px;}
+  .clap-row{display:flex; justify-content:space-between; border-bottom:1px dashed var(--olive); padding:9px 0; font-family:'JetBrains Mono'; font-size:13px;}
+  .clap-row span:first-child{color:var(--olive); text-transform:uppercase; letter-spacing:0.08em; font-size:11px;}
+  .clap-row span:last-child{font-weight:500;}
+
+  section{padding: 10vh 6vw;}
+  .section-label{
+    font-family:'JetBrains Mono'; font-size:13px; color:var(--gold); letter-spacing:0.14em;
+    margin-bottom:12px; display:flex; gap:12px; align-items:center;
+  }
+  .section-label::before{content:''; width:26px; height:1px; background:var(--gold);}
+  .section-title{font-size:clamp(28px,3.4vw,44px); margin-bottom:50px; max-width:720px;}
+
+  /* filmstrip process */
+  .filmstrip{
+    display:flex; overflow-x:auto; gap:0; border-top:2px solid var(--olive); border-bottom:2px solid var(--olive);
+    padding: 14px 0;
+  }
+  .frame{
+    min-width:280px; border-right:1px solid var(--line); padding:26px 22px; position:relative;
+  }
+  .frame::before, .frame::after{
+    content:''; position:absolute; left:0; width:10px; height:10px; background:var(--ink); border:2px solid var(--olive); border-radius:1px;
+  }
+  .frame-tc{font-family:'JetBrains Mono'; font-size:12px; color:var(--tally); margin-bottom:14px;}
+  .frame h3{font-size:19px; text-transform:none; font-family:'Work Sans'; font-weight:600; margin-bottom:10px;}
+  .frame p{font-size:14px; color:var(--paper-dim); line-height:1.55;}
+
+  /* comparison */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:2px; background:var(--line); border:2px solid var(--line);}
+  .compare > div{background:var(--ink); padding:34px;}
+  .compare h3{font-size:17px; font-family:'Work Sans'; text-transform:none; font-weight:600; margin-bottom:20px; display:flex; align-items:center; gap:10px;}
+  .compare ul{list-style:none;}
+  .compare li{font-size:14px; padding:8px 0; color:var(--paper-dim); border-bottom:1px solid var(--line);}
+  .compare .good li::before{content:'✓ '; color:var(--gold); font-weight:700;}
+  .compare .bad li::before{content:'– '; color:var(--olive);}
+
+  /* pricing */
+  .pricing-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:920px;}
+  .price-card{border:1px solid var(--line); padding:34px; border-radius:4px; position:relative;}
+  .price-card.free{border-color:var(--gold);}
+  .badge{position:absolute; top:-13px; left:26px; background:var(--gold); color:var(--ink); font-size:11px; font-weight:700; padding:4px 12px; letter-spacing:0.06em;}
+  .price-card h3{font-size:20px; text-transform:none; font-family:'Work Sans'; font-weight:600;}
+  .price-num{font-family:'Archivo Black'; font-size:44px; margin:16px 0 6px;}
+  .price-num small{font-size:15px; font-family:'Work Sans'; font-weight:400; color:var(--paper-dim);}
+  .price-card ul{list-style:none; margin:22px 0 28px;}
+  .price-card li{font-size:14px; padding:7px 0; color:var(--paper-dim);}
+  .price-card li::before{content:'✓ '; color:var(--tally);}
+
+  footer{padding:6vh 6vw; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+  footer p{font-size:13px; color:var(--paper-dim);}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;}
+    .compare{grid-template-columns:1fr;}
+    .pricing-grid{grid-template-columns:1fr;}
+    nav{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="rail"></div>
+
+<header>
+  <div class="logo"><span class="rec-dot"></span> TAKE1</div>
+  <nav>
+    <a href="#processo">Como funciona</a>
+    <a href="#comparacao">Diferenciais</a>
+    <a href="#precos">Preços</a>
+  </nav>
+  <a href="app.html" class="btn-primary">Abrir editor →</a>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow mono">ROTEIRO DE VÍDEO · IA</div>
+    <h1>Todo vídeo <span>vencedor</span><br>esconde um roteiro.<br>Nós extraímos.</h1>
+    <p class="lede">Cole a transcrição ou descrição de um anúncio que já vendeu. A IA identifica o hook, os gatilhos e o CTA — e devolve um roteiro novo, pronto pra gravar, adaptado ao seu produto.</p>
+    <div class="hero-ctas">
+      <a href="app.html" class="btn-primary">Gerar meu roteiro</a>
+      <a href="#processo" class="btn-ghost">Ver como funciona</a>
+    </div>
+    <div class="timecode mono">00:00:03 — sem cartão de crédito · roda no seu navegador</div>
+  </div>
+
+  <div class="clap-wrap">
+    <div class="clap">
+      <div class="clap-top"></div>
+      <div class="clap-body">
+        <div class="clap-row"><span>Produto</span><span>Seu e-commerce</span></div>
+        <div class="clap-row"><span>Cena</span><span>Hook · 0–3s</span></div>
+        <div class="clap-row"><span>Gatilho</span><span>Prova social</span></div>
+        <div class="clap-row"><span>CTA</span><span>Compra imediata</span></div>
+        <div class="clap-row" style="border-bottom:none;"><span>Take</span><span>001 — Aprovado</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="processo">
+  <div class="section-label">A EDIÇÃO</div>
+  <h2 class="section-title">Três cortes até o roteiro final</h2>
+  <div class="filmstrip">
+    <div class="frame">
+      <div class="frame-tc">CORTE 01</div>
+      <h3>Envie o vídeo vencedor</h3>
+      <p>Cole a transcrição, o roteiro ou uma descrição do anúncio que já converteu. Não precisa ser seu — pode ser inspiração de qualquer nicho.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-tc">CORTE 02</div>
+      <h3>A IA decompõe a cena</h3>
+      <p>Identifica hook, estrutura narrativa, gatilhos mentais e CTA — e reconstrói cada parte com o seu produto no lugar.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-tc">CORTE 03</div>
+      <h3>Roteiro pronto pra câmera</h3>
+      <p>Texto marcado por tempo, com direção de cena, pra você ler e gravar em poucos minutos.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-tc">CORTE 04</div>
+      <h3>Exporte e edite</h3>
+      <p>Copie o roteiro para o CapCut, Descript ou qualquer editor. O TAKE1 cuida da estratégia, não da edição final.</p>
+    </div>
+  </div>
+</section>
+
+<section id="comparacao">
+  <div class="section-label">POR QUE NÃO SÓ COPIAR</div>
+  <h2 class="section-title">Feito pra rodar do seu jeito, sem mensalidade escondida</h2>
+  <div class="compare">
+    <div>
+      <h3>🎬 TAKE1</h3>
+      <ul class="good">
+        <li>Código aberto, hospedado por você, grátis</li>
+        <li>Sua própria chave de IA — você só paga o uso, sem plano fixo</li>
+        <li>Dados ficam no seu navegador, não numa nuvem de terceiros</li>
+        <li>Roteiro com direção de cena e tempo marcado</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ferramentas prontas tipo SaaS</h3>
+      <ul class="bad">
+        <li>Mensalidade mesmo sem usar todo mês</li>
+        <li>Limite de gerações no plano de entrada</li>
+        <li>Seus dados ficam na base deles</li>
+        <li>Depende da empresa continuar no ar</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="precos">
+  <div class="section-label">CUSTO REAL</div>
+  <h2 class="section-title">Sem plano. Você paga só o que a IA processar.</h2>
+  <div class="pricing-grid">
+    <div class="price-card free">
+      <div class="badge">HOSPEDAGEM</div>
+      <h3>Netlify / GitHub Pages / Vercel</h3>
+      <div class="price-num">R$0<small>/mês</small></div>
+      <ul>
+        <li>Site estático, sem servidor</li>
+        <li>Deploy em minutos, sem cartão</li>
+        <li>Domínio próprio opcional depois</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="badge" style="background:var(--tally);">USO DE IA</div>
+      <h3>Chave de API Anthropic</h3>
+      <div class="price-num">~R$0,03<small>/roteiro*</small></div>
+      <ul>
+        <li>Você cria sua própria chave</li>
+        <li>Cobrado só quando gera um roteiro</li>
+        <li>*estimativa, varia com o tamanho do texto</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo" style="font-size:16px;"><span class="rec-dot"></span> TAKE1</div>
+  <p class="mono">Roteiro de vídeo por IA para e-commerce · projeto auto-hospedado</p>
+</footer>
+
+</body>
+</html>
